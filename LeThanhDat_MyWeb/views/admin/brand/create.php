@@ -1,29 +1,13 @@
 <h2 class="mb-3">Thêm thương hiệu</h2>
+
 <?php if (!empty($error)): ?>
     <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
-<form method="POST" action="index.php?page=brand&action=store" class="card card-body" style="max-width:640px;">
-    <div class="mb-3">
-        <label class="form-label">Tên thương hiệu *</label>
-        <input type="text" name="name" class="form-control" required value="<?= htmlspecialchars($old["name"]) ?>">
-    </div>
-    <div class="mb-3">
-        <label class="form-label">Slug (để trống sẽ tự tạo)</label>
-        <input type="text" name="slug" class="form-control" value="<?= htmlspecialchars($old["slug"]) ?>">
-    </div>
-    <div class="mb-3">
-        <label class="form-label">Mô tả</label>
-        <textarea name="description" class="form-control" rows="3"><?= htmlspecialchars($old["description"]) ?></textarea>
-    </div>
-    <div class="mb-3">
-        <label class="form-label">Trạng thái</label>
-        <select name="status" class="form-select">
-            <option value="1" <?= (int)$old["status"] === 1 ? "selected" : "" ?>>Hoạt động</option>
-            <option value="0" <?= (int)$old["status"] === 0 ? "selected" : "" ?>>Ngừng hoạt động</option>
-        </select>
-    </div>
+
+<form method="POST" action="index.php?page=brand&action=store" enctype="multipart/form-data" class="card card-body" style="max-width:640px;">
+    <?php require __DIR__ . "/_form.php"; ?>
     <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Lưu</button>
-        <a href="index.php?page=brand" class="btn btn-secondary">Hủy</a>
+        <button type="submit" class="btn btn-primary">Lưu dữ liệu</button>
+        <a href="index.php?page=brand" class="btn btn-secondary">Quay lại</a>
     </div>
 </form>

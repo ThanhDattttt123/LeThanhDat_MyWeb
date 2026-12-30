@@ -10,43 +10,86 @@
     <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
+<form method="GET" action="index.php" class="card card-body bg-light mb-3">
+    <input type="hidden" name="page" value="brand">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="keyword">Từ khóa</label>
+            <input type="text" name="keyword" id="keyword" class="form-control" placeholder="Nhập tên thương hiệu hoặc slug"
+                   value="<?= htmlspecialchars($keyword) ?>">
+        </div>
+        <div class="col-md-3">
+            <?php $field = "status"; $label = "Trạng thái"; $selected = $status;
+            $options = ["" => "Tất cả trạng thái", "1" => "Hoạt động", "0" => "Ngừng hoạt động"];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-3">
+            <?php $field = "sort"; $label = "Sắp xếp"; $selected = $sort;
+            $options = ["newest" => "Mới nhất", "name_asc" => "Tên A-Z", "name_desc" => "Tên Z-A"];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-2">
+            <?php $field = "size"; $label = "Số dòng mỗi trang"; $selected = $pageSize;
+            $options = array_combine(PAGE_SIZES, array_map("strval", PAGE_SIZES));
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <a href="index.php?page=brand" class="btn btn-secondary">Làm mới</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">Tìm thấy <?= $totalRecords ?> thương hiệu.</p>
+
+<?php if (empty($brands) && empty($error)): ?>
+    <div class="alert alert-info">Không tìm thấy thương hiệu phù hợp.</div>
+<?php endif; ?>
+
 <div class="table-responsive">
     <table class="table table-bordered table-hover align-middle">
-        <thead class="table-light">
+        <thead class="table-dark">
             <tr>
-                <th style="width:70px;">ID</th>
+                <th>STT</th>
+                <th>Hình ảnh</th>
                 <th>Tên thương hiệu</th>
                 <th>Slug</th>
-                <th style="width:130px;">Trạng thái</th>
-                <th style="width:170px;">Thao tác</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
             </tr>
         </thead>
         <tbody>
-            <?php if (empty($brands)): ?>
-                <tr><td colspan="5" class="text-center text-muted">Chưa có thương hiệu nào.</td></tr>
-            <?php else: ?>
-                <?php foreach ($brands as$brand): ?>
-                    <tr>
-                        <td><?= (int)$brand->id ?></td>
-                        <td><?= htmlspecialchars($brand->name) ?></td>
-                        <td><code><?= htmlspecialchars($brand->slug ?? "") ?></code></td>
-                        <td>
-                            <?php if ($brand->status === 1): ?>
-                                <span class="badge bg-success">Hoạt động</span>
-                            <?php else: ?>
-                                <span class="badge bg-secondary">Ngừng</span>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <a href="index.php?page=brand&action=edit&id=<?= (int)$brand->id ?>" class="btn btn-sm btn-warning">Sửa</a>
-                            <form method="POST" action="index.php?page=brand&action=delete" class="d-inline" onsubmit="return confirm('Xóa thương hiệu này?');">
-                                <input type="hidden" name="id" value="<?= (int)$brand->id ?>">
-                                <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            <?php endif; ?>
+            <?php foreach ($brands as $index => $brand): ?>
+                <tr>
+                    <td><?= $offset + $index + 1 ?></td>
+                    <td>
+                        <img src="<?= htmlspecialchars(imageUrl($brand->image, "brands")) ?>" width="80"
+                             class="img-thumbnail" alt="<?= htmlspecialchars($brand->name) ?>">
+                    </td>
+                    <td><?= htmlspecialchars($brand->name) ?></td>
+                    <td><code><?= htmlspecialchars($brand->slug ?? "") ?></code></td>
+                    <td>
+                        <?php if ($brand->status === 1): ?>
+                            <span class="badge bg-success">Hoạt động</span>
+                        <?php else: ?>
+                            <span class="badge bg-secondary">Ngừng hoạt động</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="text-nowrap">
+                        <a href="index.php?page=brand&action=edit&id=<?= $brand->id ?>" class="btn btn-warning btn-sm">Sửa</a>
+                        <form method="POST" action="index.php?page=brand&action=delete" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa thương hiệu này?');">
+                            <input type="hidden" name="id" value="<?= $brand->id ?>">
+                            <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>
+
+<?php
+$query = ["page" => "brand", "keyword" => $keyword, "status" => $status, "sort" => $sort, "size" => $pageSize];
+require PROJECT_ROOT . "/views/admin/partials/pagination.php";
+?>

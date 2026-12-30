@@ -10,47 +10,95 @@
     <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
+<form method="GET" action="index.php" class="card card-body bg-light mb-3">
+    <input type="hidden" name="page" value="user">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="keyword">Từ khóa</label>
+            <input type="text" name="keyword" id="keyword" class="form-control" placeholder="Nhập họ tên, username hoặc email"
+                   value="<?= htmlspecialchars($keyword) ?>">
+        </div>
+        <div class="col-md-2">
+            <?php $field = "role"; $label = "Vai trò"; $selected = $role;
+            $options = ["" => "Tất cả vai trò", "admin" => "admin", "staff" => "staff", "customer" => "customer"];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-2">
+            <?php $field = "status"; $label = "Trạng thái"; $selected = $status;
+            $options = ["" => "Tất cả trạng thái", "1" => "Hoạt động", "0" => "Khóa"];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-2">
+            <?php $field = "sort"; $label = "Sắp xếp"; $selected = $sort;
+            $options = ["newest" => "Mới nhất", "name_asc" => "Tên A-Z", "name_desc" => "Tên Z-A"];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-2">
+            <?php $field = "size"; $label = "Số dòng mỗi trang"; $selected = $pageSize;
+            $options = array_combine(PAGE_SIZES, array_map("strval", PAGE_SIZES));
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <a href="index.php?page=user" class="btn btn-secondary">Làm mới</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">Tìm thấy <?= $totalRecords ?> người dùng.</p>
+
+<?php if (empty($users) && empty($error)): ?>
+    <div class="alert alert-info">Không tìm thấy người dùng phù hợp.</div>
+<?php endif; ?>
+
 <div class="table-responsive">
     <table class="table table-bordered table-hover align-middle">
-        <thead class="table-light">
+        <thead class="table-dark">
             <tr>
-                <th style="width:70px;">ID</th>
+                <th>STT</th>
+                <th>Ảnh đại diện</th>
                 <th>Họ tên</th>
                 <th>Username</th>
                 <th>Email</th>
-                <th style="width:110px;">Vai trò</th>
-                <th style="width:120px;">Trạng thái</th>
-                <th style="width:170px;">Thao tác</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
             </tr>
         </thead>
         <tbody>
-            <?php if (empty($users)): ?>
-                <tr><td colspan="7" class="text-center text-muted">Chưa có người dùng nào.</td></tr>
-            <?php else: ?>
-                <?php foreach ($users as $u): ?>
-                    <tr>
-                        <td><?= (int)$u->id ?></td>
-                        <td><?= htmlspecialchars($u->fullname) ?></td>
-                        <td><code><?= htmlspecialchars($u->username) ?></code></td>
-                        <td><?= htmlspecialchars($u->email) ?></td>
-                        <td><span class="badge bg-info text-dark"><?= htmlspecialchars($u->role) ?></span></td>
-                        <td>
-                            <?php if ($u->status === 1): ?>
-                                <span class="badge bg-success">Hoạt động</span>
-                            <?php else: ?>
-                                <span class="badge bg-secondary">Khóa</span>
-                            <?php endif; ?>
-                        </td>
-                        <td>
-                            <a href="index.php?page=user&action=edit&id=<?= (int)$u->id ?>" class="btn btn-sm btn-warning">Sửa</a>
-                            <form method="POST" action="index.php?page=user&action=delete" class="d-inline" onsubmit="return confirm('Xóa người dùng này?');">
-                                <input type="hidden" name="id" value="<?= (int)$u->id ?>">
-                                <button type="submit" class="btn btn-sm btn-danger">Xóa</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            <?php endif; ?>
+            <?php foreach ($users as $index => $user): ?>
+                <tr>
+                    <td><?= $offset + $index + 1 ?></td>
+                    <td>
+                        <img src="<?= htmlspecialchars(imageUrl($user->avatar, "users", "default-avatar.jpg")) ?>" width="60"
+                             class="img-thumbnail" alt="<?= htmlspecialchars($user->fullname) ?>">
+                    </td>
+                    <td><?= htmlspecialchars($user->fullname) ?></td>
+                    <td><code><?= htmlspecialchars($user->username) ?></code></td>
+                    <td><?= htmlspecialchars($user->email) ?></td>
+                    <td><span class="badge bg-info text-dark"><?= htmlspecialchars($user->role) ?></span></td>
+                    <td>
+                        <?php if ($user->status === 1): ?>
+                            <span class="badge bg-success">Hoạt động</span>
+                        <?php else: ?>
+                            <span class="badge bg-secondary">Khóa</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="text-nowrap">
+                        <a href="index.php?page=user&action=edit&id=<?= $user->id ?>" class="btn btn-warning btn-sm">Sửa</a>
+                        <form method="POST" action="index.php?page=user&action=delete" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa người dùng này?');">
+                            <input type="hidden" name="id" value="<?= $user->id ?>">
+                            <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>
+
+<?php
+$query = ["page" => "user", "keyword" => $keyword, "role" => $role, "status" => $status, "sort" => $sort, "size" => $pageSize];
+require PROJECT_ROOT . "/views/admin/partials/pagination.php";
+?>

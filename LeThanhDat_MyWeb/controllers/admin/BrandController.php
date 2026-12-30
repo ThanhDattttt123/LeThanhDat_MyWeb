@@ -1,8 +1,10 @@
 <?php
-require_once __DIR__ . "/../../dao/BrandDAO.php";
+require_once PROJECT_ROOT . "/dao/BrandDAO.php";
 
 class BrandController
 {
+    private const IMAGE_FOLDER = PROJECT_ROOT . "/uploads/brands";
+
     private BrandDAO $dao;
 
     public function __construct()
@@ -10,183 +12,167 @@ class BrandController
         $this->dao = new BrandDAO();
     }
 
-    private function slugify(string $text): string
-    {
-        $text = strtolower(trim($text));
-        $text = str_replace(["đ", "Đ"], "d", $text);
-        $trans = @iconv("UTF-8", "ASCII//TRANSLIT//IGNORE", $text);
-        if ($trans !== false && $trans !== "") {
-            $text = strtolower($trans);
-        }
-        $text = preg_replace("/[^a-z0-9]+/", "-", $text);
-        return trim((string)$text, "-") ?: "thuong-hieu";
-    }
-
     public function index(): void
     {
         $title = "Quản lý thương hiệu - Dento.Studio";
         $brands = [];
         $error = "";
+        $totalRecords = 0;
+        $totalPages = 0;
+        $currentPage = 1;
+        $offset = 0;
         $flash = $_SESSION["flash"] ?? null;
         unset($_SESSION["flash"]);
 
+        $keyword = inputString($_GET, "keyword");
+        $status = inputString($_GET, "status");
+        $sort = inputString($_GET, "sort", "newest");
+        $pageSize = inputPageSize();
+
         try {
-            $brands = $this->dao->getAll();
+            $totalRecords = $this->dao->countSearch($keyword, $status);
+            [$currentPage, $totalPages, $offset] = paginate($totalRecords, $pageSize);
+            $brands = $this->dao->search($keyword, $status, $sort, $pageSize, $offset);
         } catch (PDOException $e) {
             $error = "Không thể tải danh sách thương hiệu.";
         }
 
         ob_start();
-        require __DIR__ . "/../../views/admin/brand/index.php";
+        require PROJECT_ROOT . "/views/admin/brand/index.php";
         $content = ob_get_clean();
-        require __DIR__ . "/../../views/admin/layouts/main.php";
+        require PROJECT_ROOT . "/views/admin/layouts/main.php";
     }
 
     public function create(): void
     {
-        $title = "Thêm thương hiệu - Dento.Studio";
-        $error = "";
-        $old = ["name" => "", "slug" => "", "description" => "", "status" => 1];
-
-        ob_start();
-        require __DIR__ . "/../../views/admin/brand/create.php";
-        $content = ob_get_clean();
-        require __DIR__ . "/../../views/admin/layouts/main.php";
+        $this->showForm("create", new Brand(""));
     }
 
     public function store(): void
     {
-        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        $name = trim($_POST["name"] ?? "");
-        $slugInput = trim($_POST["slug"] ?? "");
-        $description = trim($_POST["description"] ?? "");
-        $status = isset($_POST["status"]) ? (int)$_POST["status"] : 1;
-
-        if ($name === "") {
-            $title = "Thêm thương hiệu - Dento.Studio";
-            $error = "Vui lòng nhập tên thương hiệu.";
-            $old = ["name" => $name, "slug" => $slugInput, "description" => $description, "status" => $status];
-            ob_start();
-            require __DIR__ . "/../../views/admin/brand/create.php";
-            $content = ob_get_clean();
-            require __DIR__ . "/../../views/admin/layouts/main.php";
-            return;
-        }
-
-        $brand = new Brand($name);
-        $brand->slug = $this->slugify($slugInput !== "" ? $slugInput : $name);
-        $brand->description = $description !== "" ? $description : null;
-        $brand->image = null;
-        $brand->status = in_array($status, [0, 1], true) ? $status : 1;
-
-        try {
-            $ok = $this->dao->insert($brand);
-            $_SESSION["flash"] = $ok
-                ? ["type" => "success", "msg" => "Thêm thương hiệu thành công."]
-                : ["type" => "danger", "msg" => "Không thể thêm thương hiệu."];
-        } catch (PDOException $e) {
-            $_SESSION["flash"] = ["type" => "danger", "msg" => "Lỗi CSDL khi thêm thương hiệu."];
-        }
-
-        header("Location: index.php?page=brand");
-        exit;
+        $this->requirePost();
+        $brand = new Brand("");
+        $this->save($brand, "create");
     }
 
     public function edit(): void
     {
-        $id = isset($_GET["id"]) ? (int)$_GET["id"] : 0;
-        if ($id <= 0) {
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        try {
-            $brand = $this->dao->getById($id);
-        } catch (PDOException $e) {
-            $_SESSION["flash"] = ["type" => "danger", "msg" => "Không thể đọc thông tin thương hiệu."];
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        if (!$brand) {
-            $_SESSION["flash"] = ["type" => "warning", "msg" => "Thương hiệu không tồn tại."];
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        $title = "Sửa thương hiệu - Dento.Studio";
-        $error = "";
-        ob_start();
-        require __DIR__ . "/../../views/admin/brand/edit.php";
-        $content = ob_get_clean();
-        require __DIR__ . "/../../views/admin/layouts/main.php";
+        $this->showForm("edit", $this->findOrRedirect((int)inputString($_GET, "id")));
     }
 
     public function update(): void
     {
-        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        $id = isset($_POST["id"]) ? (int)$_POST["id"] : 0;
-        $name = trim($_POST["name"] ?? "");
-        $slugInput = trim($_POST["slug"] ?? "");
-        $description = trim($_POST["description"] ?? "");
-        $status = isset($_POST["status"]) ? (int)$_POST["status"] : 1;
-
-        if ($id <= 0 || $name === "") {
-            $_SESSION["flash"] = ["type" => "danger", "msg" => "Dữ liệu cập nhật không hợp lệ."];
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        $brand = new Brand($name);
-        $brand->id = $id;
-        $brand->slug = $this->slugify($slugInput !== "" ? $slugInput : $name);
-        $brand->description = $description !== "" ? $description : null;
-        $brand->status = in_array($status, [0, 1], true) ? $status : 1;
-
-        try {
-            $ok = $this->dao->update($brand);
-            $_SESSION["flash"] = $ok
-                ? ["type" => "success", "msg" => "Cập nhật thương hiệu thành công."]
-                : ["type" => "danger", "msg" => "Không thể cập nhật thương hiệu."];
-        } catch (PDOException $e) {
-            $_SESSION["flash"] = ["type" => "danger", "msg" => "Lỗi CSDL khi cập nhật thương hiệu."];
-        }
-
-        header("Location: index.php?page=brand");
-        exit;
+        $this->requirePost();
+        $brand = $this->findOrRedirect((int)inputString($_POST, "id"));
+        $this->save($brand, "edit");
     }
 
     public function delete(): void
     {
-        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
-            header("Location: index.php?page=brand");
-            exit;
-        }
-
-        $id = isset($_POST["id"]) ? (int)$_POST["id"] : 0;
-        if ($id <= 0) {
-            header("Location: index.php?page=brand");
-            exit;
-        }
+        $this->requirePost();
+        $brand = $this->findOrRedirect((int)inputString($_POST, "id"));
 
         try {
-            $deleted = $this->dao->delete($id);
-            $_SESSION["flash"] = $deleted
-                ? ["type" => "success", "msg" => "Đã xóa thương hiệu."]
-                : ["type" => "warning", "msg" => "Không có bản ghi nào bị xóa."];
+            $this->dao->delete($brand->id);
         } catch (PDOException $e) {
-            $_SESSION["flash"] = ["type" => "danger", "msg" => "Không thể xóa thương hiệu (đang được tham chiếu)."];
+            $this->redirect("danger", $e->getCode() === "23000"
+                ? "Không thể xóa thương hiệu vì đang có sản phẩm sử dụng."
+                : "Không thể xóa thương hiệu.");
         }
 
+        deleteImage($brand->image, self::IMAGE_FOLDER);
+        $this->redirect("success", "Đã xóa thương hiệu.");
+    }
+
+    /** Nhận dữ liệu Form, kiểm tra và lưu; dùng chung cho store() và update(). */
+    private function save(Brand $brand, string $view): void
+    {
+        $isNew = $brand->id === null;
+        $oldImage = $brand->image;
+        $newImage = null;
+
+        $brand->name = inputString($_POST, "name");
+        $slug = inputString($_POST, "slug");
+        $brand->slug = slugify($slug !== "" ? $slug : $brand->name, "thuong-hieu");
+        $brand->description = inputString($_POST, "description") ?: null;
+        $brand->status = inputString($_POST, "status", "1") === "0" ? 0 : 1;
+
+        try {
+            $error = $this->validate($brand);
+            if ($error === "") {
+                $newImage = uploadImage($_FILES["image"] ?? null, self::IMAGE_FOLDER);
+                $brand->image = $newImage ?? $oldImage;
+
+                $ok = $isNew ? $this->dao->insert($brand) : $this->dao->update($brand);
+                if ($ok) {
+                    if ($newImage !== null) {
+                        deleteImage($oldImage, self::IMAGE_FOLDER);
+                    }
+                    $this->redirect("success", $isNew ? "Thêm thương hiệu thành công." : "Cập nhật thương hiệu thành công.");
+                }
+                $error = "Không thể lưu thương hiệu.";
+            }
+        } catch (PDOException $e) {
+            $error = $e->getCode() === "23000" ? "Slug đã được sử dụng." : "Lỗi CSDL khi lưu thương hiệu.";
+        } catch (RuntimeException $e) {
+            $error = $e->getMessage();
+        }
+
+        // Lưu thất bại: xóa ảnh mới, giữ ảnh cũ và hiển thị lại Form
+        deleteImage($newImage, self::IMAGE_FOLDER);
+        $brand->image = $oldImage;
+        $this->showForm($view, $brand, $error);
+    }
+
+    private function validate(Brand $brand): string
+    {
+        if ($brand->name === "") {
+            return "Vui lòng nhập tên thương hiệu.";
+        }
+        if (mb_strlen($brand->name) > 100) {
+            return "Tên thương hiệu không vượt quá 100 ký tự.";
+        }
+        if (strlen($brand->slug) > 150) {
+            return "Slug không vượt quá 150 ký tự.";
+        }
+        if ($this->dao->slugExists($brand->slug, $brand->id ?? 0)) {
+            return "Slug \"" . $brand->slug . "\" đã được sử dụng.";
+        }
+        return "";
+    }
+
+    private function findOrRedirect(int $id): Brand
+    {
+        try {
+            $brand = $this->dao->getById($id);
+        } catch (PDOException $e) {
+            $this->redirect("danger", "Không thể đọc thông tin thương hiệu.");
+        }
+        return $brand ?? $this->redirect("warning", "Thương hiệu không tồn tại.");
+    }
+
+    private function requirePost(): void
+    {
+        if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+            http_response_code(405);
+            header("Allow: POST");
+            exit("Phương thức không được hỗ trợ.");
+        }
+    }
+
+    private function redirect(string $type, string $msg): never
+    {
+        $_SESSION["flash"] = ["type" => $type, "msg" => $msg];
         header("Location: index.php?page=brand");
         exit;
+    }
+
+    private function showForm(string $view, Brand $brand, string $error = ""): void
+    {
+        $title = ($view === "create" ? "Thêm thương hiệu" : "Sửa thương hiệu") . " - Dento.Studio";
+        ob_start();
+        require PROJECT_ROOT . "/views/admin/brand/" . $view . ".php";
+        $content = ob_get_clean();
+        require PROJECT_ROOT . "/views/admin/layouts/main.php";
     }
 }
