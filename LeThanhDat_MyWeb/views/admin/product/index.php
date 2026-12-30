@@ -47,7 +47,10 @@ $message = $messages[inputString($_GET, "mess")] ?? null;
             <?php foreach ($products as $index => $product): ?>
                 <tr>
                     <td><?= $index + 1 ?></td>
-                    <td><span class="text-muted">Chưa có</span></td>
+                    <td>
+                        <img src="<?= htmlspecialchars(imageUrl($product->image, "products")) ?>" width="80"
+                             class="img-thumbnail" alt="<?= htmlspecialchars($product->name) ?>">
+                    </td>
                     <td><?= htmlspecialchars($product->sku ?? "") ?></td>
                     <td><?= htmlspecialchars($product->name) ?></td>
                     <td><?= htmlspecialchars($product->categoryName ?? "") ?></td>

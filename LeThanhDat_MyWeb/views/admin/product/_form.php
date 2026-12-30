@@ -71,3 +71,8 @@
         </div>
     </div>
 </div>
+<?php
+$imageLabel = "Hình ảnh sản phẩm";
+$imageSrc = imageUrl($product->image ?? null, "products");
+require PROJECT_ROOT . "/views/admin/partials/image-field.php";
+?>

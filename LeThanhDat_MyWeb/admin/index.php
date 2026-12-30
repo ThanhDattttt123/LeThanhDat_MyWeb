@@ -3,6 +3,7 @@ session_start();
 
 require_once __DIR__ . "/../config/config.php";
 require_once __DIR__ . "/../helpers/functions.php";
+require_once __DIR__ . "/../helpers/upload.php";
 
 require_once __DIR__ . "/../controllers/admin/DashboardController.php";
 require_once __DIR__ . "/../controllers/admin/CategoryController.php";

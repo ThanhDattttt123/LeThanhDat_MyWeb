@@ -5,6 +5,8 @@ require_once PROJECT_ROOT . "/dao/BrandDAO.php";
 
 class ProductController
 {
+    private const IMAGE_FOLDER = PROJECT_ROOT . "/uploads/products";
+
     public function index(): void
     {
         $title = "Quản lý sản phẩm - Dento.Studio";
@@ -33,6 +35,7 @@ class ProductController
         $this->requirePost();
         $old = $this->readForm($_POST);
         $error = "";
+        $newImage = null;
 
         try {
             $productDAO = new ProductDAO();
@@ -41,6 +44,8 @@ class ProductController
             if ($error === "") {
                 $product = new Product($old["name"]);
                 $this->fillProduct($product, $old);
+                $newImage = uploadImage($_FILES["image"] ?? null, self::IMAGE_FOLDER);
+                $product->image = $newImage;
 
                 if ($productDAO->insert($product)) {
                     $this->redirect("created");
@@ -49,7 +54,12 @@ class ProductController
             }
         } catch (PDOException $e) {
             $error = $this->databaseError($e, "Không thể lưu sản phẩm vào CSDL.");
+        } catch (RuntimeException $e) {
+            $error = $e->getMessage();
         }
+
+        // Thêm thất bại: xóa ảnh vừa Upload
+        deleteImage($newImage, self::IMAGE_FOLDER);
 
         $this->showForm("create", $old, $error);
     }
@@ -98,20 +108,35 @@ class ProductController
             $this->redirect("not_found");
         }
 
+        $oldImage = $product->image; // tên ảnh cũ lấy từ CSDL, không lấy từ Form
+        $newImage = null;
+
         try {
             $error = $this->validate($old, $productDAO, $id);
 
             if ($error === "") {
                 $this->fillProduct($product, $old);
+                $newImage = uploadImage($_FILES["image"] ?? null, self::IMAGE_FOLDER);
+                $product->image = $newImage ?? $oldImage;
 
                 if ($productDAO->update($product)) {
+                    // CSDL đã cập nhật xong mới xóa ảnh cũ
+                    if ($newImage !== null) {
+                        deleteImage($oldImage, self::IMAGE_FOLDER);
+                    }
                     $this->redirect("updated");
                 }
                 $error = "Cập nhật sản phẩm không thành công.";
             }
         } catch (PDOException $e) {
             $error = $this->databaseError($e, "Không thể cập nhật dữ liệu.");
+        } catch (RuntimeException $e) {
+            $error = $e->getMessage();
         }
+
+        // Cập nhật thất bại: xóa ảnh mới, giữ ảnh cũ
+        deleteImage($newImage, self::IMAGE_FOLDER);
+        $product->image = $oldImage;
 
         $this->showForm("edit", $old, $error, $product);
     }
@@ -132,6 +157,7 @@ class ProductController
             $this->redirect($e->getCode() === "23000" ? "in_use" : "delete_failed");
         }
 
+        deleteImage($product->image, self::IMAGE_FOLDER);
         $this->redirect("deleted");
     }
 
