@@ -1,5 +1,5 @@
 <?php
-$storeName = "Dento.studio";
+$storeName = "Dento.Studio";
 $tagline   = "Website bán hàng - Khởi tạo Lab 06 (PHP & MySQL PDO)";
 ?>
 <!DOCTYPE html>

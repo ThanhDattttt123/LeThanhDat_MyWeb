@@ -1,4 +1,4 @@
-# Dento.studio - MyShop (Lab 6 PHP & MySQL MVC)
+# Dento.Studio - MyShop (Lab 6 PHP & MySQL MVC)
 
 - Khu vực Admin: `admin/index.php` (routing theo `page` và `action`).
 - CSDL: `myshop` (`categories`, `brands`, `products`, `users`), file xuất tại `database/myshop.sql`.

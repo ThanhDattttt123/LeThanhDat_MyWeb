@@ -7,7 +7,7 @@ class ProductController
 {
     public function index(): void
     {
-        $title = "Quản lý sản phẩm - Dento.studio";
+        $title = "Quản lý sản phẩm - Dento.Studio";
         $products = [];
         $error = "";
 
@@ -259,7 +259,7 @@ class ProductController
     /** Hiển thị Form thêm (create) hoặc cập nhật (edit) trong Layout Admin. */
     private function showForm(string $view, array $old, string $error = "", ?Product $product = null): void
     {
-        $title = ($view === "create" ? "Thêm sản phẩm" : "Cập nhật sản phẩm") . " - Dento.studio";
+        $title = ($view === "create" ? "Thêm sản phẩm" : "Cập nhật sản phẩm") . " - Dento.Studio";
         $categories = [];
         $brands = [];
         try {

@@ -24,7 +24,7 @@ class CategoryController
 
     public function index(): void
     {
-        $title = "Quản lý danh mục - Dento.studio";
+        $title = "Quản lý danh mục - Dento.Studio";
         $categories = [];
         $error = "";
         $flash = $_SESSION["flash"] ?? null;
@@ -44,7 +44,7 @@ class CategoryController
 
     public function create(): void
     {
-        $title = "Thêm danh mục - Dento.studio";
+        $title = "Thêm danh mục - Dento.Studio";
         $error = "";
         $old = ["name" => "", "slug" => "", "description" => "", "status" => 1];
 
@@ -67,7 +67,7 @@ class CategoryController
         $status = isset($_POST["status"]) ? (int)$_POST["status"] : 1;
 
         if ($name === "") {
-            $title = "Thêm danh mục - Dento.studio";
+            $title = "Thêm danh mục - Dento.Studio";
             $error = "Vui lòng nhập tên danh mục.";
             $old = ["name" => $name, "slug" => $slugInput, "description" => $description, "status" => $status];
             ob_start();
@@ -118,7 +118,7 @@ class CategoryController
             exit;
         }
 
-        $title = "Sửa danh mục - Dento.studio";
+        $title = "Sửa danh mục - Dento.Studio";
         $error = "";
         ob_start();
         require __DIR__ . "/../../views/admin/category/edit.php";

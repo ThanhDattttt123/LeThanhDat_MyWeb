@@ -24,7 +24,7 @@ class BrandController
 
     public function index(): void
     {
-        $title = "Quản lý thương hiệu - Dento.studio";
+        $title = "Quản lý thương hiệu - Dento.Studio";
         $brands = [];
         $error = "";
         $flash = $_SESSION["flash"] ?? null;
@@ -44,7 +44,7 @@ class BrandController
 
     public function create(): void
     {
-        $title = "Thêm thương hiệu - Dento.studio";
+        $title = "Thêm thương hiệu - Dento.Studio";
         $error = "";
         $old = ["name" => "", "slug" => "", "description" => "", "status" => 1];
 
@@ -67,7 +67,7 @@ class BrandController
         $status = isset($_POST["status"]) ? (int)$_POST["status"] : 1;
 
         if ($name === "") {
-            $title = "Thêm thương hiệu - Dento.studio";
+            $title = "Thêm thương hiệu - Dento.Studio";
             $error = "Vui lòng nhập tên thương hiệu.";
             $old = ["name" => $name, "slug" => $slugInput, "description" => $description, "status" => $status];
             ob_start();
@@ -118,7 +118,7 @@ class BrandController
             exit;
         }
 
-        $title = "Sửa thương hiệu - Dento.studio";
+        $title = "Sửa thương hiệu - Dento.Studio";
         $error = "";
         ob_start();
         require __DIR__ . "/../../views/admin/brand/edit.php";

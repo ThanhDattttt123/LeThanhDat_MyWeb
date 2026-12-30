@@ -12,7 +12,7 @@ class UserController
 
     public function index(): void
     {
-        $title = "Quản lý người dùng - Dento.studio";
+        $title = "Quản lý người dùng - Dento.Studio";
         $users = [];
         $error = "";
         $flash = $_SESSION["flash"] ?? null;
@@ -32,7 +32,7 @@ class UserController
 
     public function create(): void
     {
-        $title = "Thêm người dùng - Dento.studio";
+        $title = "Thêm người dùng - Dento.Studio";
         $error = "";
         $old = [
             "fullname" => "",
@@ -67,7 +67,7 @@ class UserController
         $status = isset($_POST["status"]) ? (int)$_POST["status"] : 1;
 
         if ($fullname === "" || $username === "" || $email === "" || strlen($password) < 6) {
-            $title = "Thêm người dùng - Dento.studio";
+            $title = "Thêm người dùng - Dento.Studio";
             $error = "Vui lòng nhập đủ họ tên, username, email và mật khẩu tối thiểu 6 ký tự.";
             $old = compact("fullname", "username", "email", "phone", "address", "role", "status");
             ob_start();
@@ -120,7 +120,7 @@ class UserController
             exit;
         }
 
-        $title = "Sửa người dùng - Dento.studio";
+        $title = "Sửa người dùng - Dento.Studio";
         $error = "";
         ob_start();
         require __DIR__ . "/../../views/admin/user/edit.php";
