@@ -11,10 +11,33 @@ class ProductController
     {
         $title = "Quản lý sản phẩm - Dento.Studio";
         $products = [];
+        $categories = [];
+        $brands = [];
         $error = "";
+        $totalRecords = 0;
+        $totalPages = 0;
+        $currentPage = 1;
+        $offset = 0;
+
+        // 1. Nhận các điều kiện tìm kiếm
+        $keyword = inputString($_GET, "keyword");
+        $categoryId = (int)inputString($_GET, "category_id");
+        $brandId = (int)inputString($_GET, "brand_id");
+        $status = inputString($_GET, "status");
+        $sort = inputString($_GET, "sort", "newest");
+        $pageSize = inputPageSize();
 
         try {
-            $products = (new ProductDAO())->getAll();
+            $categories = (new CategoryDAO())->getAll();
+            $brands = (new BrandDAO())->getAll();
+
+            // 2. Đếm tổng số sản phẩm và tính phân trang
+            $productDAO = new ProductDAO();
+            $totalRecords = $productDAO->countProducts($keyword, $categoryId, $brandId, $status);
+            [$currentPage, $totalPages, $offset] = paginate($totalRecords, $pageSize);
+
+            // 3. Lấy danh sách sản phẩm của trang hiện tại
+            $products = $productDAO->search($keyword, $categoryId, $brandId, $status, $sort, $pageSize, $offset);
         } catch (PDOException $e) {
             $error = "Không thể tải danh sách sản phẩm.";
         }

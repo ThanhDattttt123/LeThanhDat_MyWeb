@@ -22,6 +22,51 @@ $message = $messages[inputString($_GET, "mess")] ?? null;
     <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
+<form method="GET" action="index.php" class="card card-body bg-light mb-3">
+    <input type="hidden" name="page" value="product">
+    <div class="row g-3 align-items-end">
+        <div class="col-md-4">
+            <label class="form-label" for="keyword">Từ khóa</label>
+            <input type="text" name="keyword" id="keyword" class="form-control" placeholder="Nhập tên sản phẩm hoặc SKU"
+                   value="<?= htmlspecialchars($keyword) ?>">
+        </div>
+        <div class="col-md-4">
+            <?php $field = "category_id"; $label = "Danh mục"; $selected = $categoryId;
+            $options = [0 => "Tất cả danh mục"] + array_column($categories, "name", "id");
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-4">
+            <?php $field = "brand_id"; $label = "Thương hiệu"; $selected = $brandId;
+            $options = [0 => "Tất cả thương hiệu"] + array_column($brands, "name", "id");
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-3">
+            <?php $field = "status"; $label = "Trạng thái"; $selected = $status;
+            $options = ["" => "Tất cả trạng thái", "1" => "Hoạt động", "0" => "Ngừng hoạt động"];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-3">
+            <?php $field = "sort"; $label = "Sắp xếp"; $selected = $sort;
+            $options = [
+                "newest" => "Mới nhất", "name_asc" => "Tên A-Z", "name_desc" => "Tên Z-A",
+                "price_asc" => "Giá tăng dần", "price_desc" => "Giá giảm dần", "stock_desc" => "Tồn kho giảm dần",
+            ];
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-md-2">
+            <?php $field = "size"; $label = "Số dòng mỗi trang"; $selected = $pageSize;
+            $options = array_combine(PAGE_SIZES, array_map("strval", PAGE_SIZES));
+            require PROJECT_ROOT . "/views/admin/partials/select-field.php"; ?>
+        </div>
+        <div class="col-auto">
+            <button type="submit" class="btn btn-primary">Tìm kiếm</button>
+            <a href="index.php?page=product" class="btn btn-secondary">Làm mới</a>
+        </div>
+    </div>
+</form>
+
+<p class="text-muted">Tìm thấy <?= $totalRecords ?> sản phẩm.</p>
+
 <?php if (empty($products) && empty($error)): ?>
     <div class="alert alert-info">Không tìm thấy sản phẩm phù hợp.</div>
 <?php endif; ?>
@@ -46,7 +91,7 @@ $message = $messages[inputString($_GET, "mess")] ?? null;
         <tbody>
             <?php foreach ($products as $index => $product): ?>
                 <tr>
-                    <td><?= $index + 1 ?></td>
+                    <td><?= $offset + $index + 1 ?></td>
                     <td>
                         <img src="<?= htmlspecialchars(imageUrl($product->image, "products")) ?>" width="80"
                              class="img-thumbnail" alt="<?= htmlspecialchars($product->name) ?>">
@@ -89,3 +134,11 @@ $message = $messages[inputString($_GET, "mess")] ?? null;
         </tbody>
     </table>
 </div>
+
+<?php
+$query = [
+    "page" => "product", "keyword" => $keyword, "category_id" => $categoryId, "brand_id" => $brandId,
+    "status" => $status, "sort" => $sort, "size" => $pageSize,
+];
+require PROJECT_ROOT . "/views/admin/partials/pagination.php";
+?>

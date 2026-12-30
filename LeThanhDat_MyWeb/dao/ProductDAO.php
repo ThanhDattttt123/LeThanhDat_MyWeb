@@ -49,6 +49,84 @@ class ProductDAO
         return $products;
     }
 
+    /** Tìm kiếm, lọc, sắp xếp và phân trang sản phẩm. */
+    public function search(
+        string $keyword = "",
+        int $categoryId = 0,
+        int $brandId = 0,
+        string $status = "",
+        string $sort = "newest",
+        int $limit = 10,
+        int $offset = 0
+    ): array {
+        [$where, $params] = $this->buildFilter($keyword, $categoryId, $brandId, $status);
+
+        // Chỉ dùng các tiêu chí khai báo sẵn, không ghép trực tiếp dữ liệu từ URL vào SQL
+        $sortOptions = [
+            "newest" => "p.id DESC",
+            "name_asc" => "p.name ASC, p.id DESC",
+            "name_desc" => "p.name DESC, p.id DESC",
+            "price_asc" => "p.price ASC, p.id DESC",
+            "price_desc" => "p.price DESC, p.id DESC",
+            "stock_desc" => "p.quantity DESC, p.id DESC",
+        ];
+        $orderBy = $sortOptions[$sort] ?? $sortOptions["newest"];
+
+        $stmt = $this->conn->prepare(
+            self::SELECT_SQL . $where . " ORDER BY " . $orderBy . " LIMIT :limit OFFSET :offset"
+        );
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(":" . $key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(":limit", $limit, PDO::PARAM_INT);
+        $stmt->bindValue(":offset", $offset, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $products = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $products[] = $this->mapRow($row);
+        }
+        return $products;
+    }
+
+    /** Đếm số sản phẩm thỏa điều kiện tìm kiếm. */
+    public function countProducts(
+        string $keyword = "",
+        int $categoryId = 0,
+        int $brandId = 0,
+        string $status = ""
+    ): int {
+        [$where, $params] = $this->buildFilter($keyword, $categoryId, $brandId, $status);
+        $stmt = $this->conn->prepare("SELECT COUNT(*) FROM products p" . $where);
+        $stmt->execute($params);
+        return (int)$stmt->fetchColumn();
+    }
+
+    /** Tạo mệnh đề WHERE dùng chung cho search() và countProducts(). */
+    private function buildFilter(string $keyword, int $categoryId, int $brandId, string $status): array
+    {
+        $where = " WHERE 1 = 1";
+        $params = [];
+        if ($keyword !== "") {
+            $where .= " AND (p.name LIKE :name OR p.sku LIKE :sku)";
+            $params["name"] = likePattern($keyword);
+            $params["sku"] = likePattern($keyword);
+        }
+        if ($categoryId > 0) {
+            $where .= " AND p.category_id = :category_id";
+            $params["category_id"] = $categoryId;
+        }
+        if ($brandId > 0) {
+            $where .= " AND p.brand_id = :brand_id";
+            $params["brand_id"] = $brandId;
+        }
+        if (in_array($status, ["0", "1"], true)) {
+            $where .= " AND p.status = :status";
+            $params["status"] = (int)$status;
+        }
+        return [$where, $params];
+    }
+
     public function getById(int $id): ?Product
     {
         $stmt = $this->conn->prepare(self::SELECT_SQL . " WHERE p.id = :id LIMIT 1");
