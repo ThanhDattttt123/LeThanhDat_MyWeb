@@ -16,6 +16,13 @@
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
 --
+-- Tự tạo CSDL `myshop` nếu chưa có, Import trực tiếp từ trang chủ phpMyAdmin
+--
+
+CREATE DATABASE IF NOT EXISTS `myshop` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `myshop`;
+
+--
 -- Table structure for table `brands`
 --
 
