@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class DatabasePDO
 {
     private static string $host = "localhost";

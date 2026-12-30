@@ -1,47 +1,88 @@
+<?php
+$messages = [
+    "created" => ["success", "Thêm sản phẩm thành công."],
+    "updated" => ["success", "Cập nhật sản phẩm thành công."],
+    "deleted" => ["success", "Xóa sản phẩm thành công."],
+    "not_found" => ["warning", "Sản phẩm không tồn tại."],
+    "in_use" => ["danger", "Không thể xóa vì sản phẩm đang được sử dụng ở dữ liệu khác."],
+    "delete_failed" => ["danger", "Không thể xóa sản phẩm."],
+    "load_failed" => ["danger", "Không thể tải thông tin sản phẩm."],
+];
+$message = $messages[inputString($_GET, "mess")] ?? null;
+?>
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="mb-0">Quản lý sản phẩm</h2>
-    <span class="badge bg-secondary fs-6">Tổng: <?= count($products) ?></span>
+    <h2 class="mb-0">Danh sách sản phẩm</h2>
+    <a href="index.php?page=product&action=create" class="btn btn-primary">+ Thêm sản phẩm</a>
 </div>
 
+<?php if ($message !== null): ?>
+    <div class="alert alert-<?= $message[0] ?>"><?= $message[1] ?></div>
+<?php endif; ?>
 <?php if (!empty($error)): ?>
     <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>
 
+<?php if (empty($products) && empty($error)): ?>
+    <div class="alert alert-info">Không tìm thấy sản phẩm phù hợp.</div>
+<?php endif; ?>
+
 <div class="table-responsive">
     <table class="table table-bordered table-hover align-middle">
-        <thead class="table-light">
+        <thead class="table-dark">
             <tr>
-                <th style="width:70px;">ID</th>
+                <th>STT</th>
+                <th>Hình ảnh</th>
+                <th>SKU</th>
                 <th>Tên sản phẩm</th>
-                <th style="width:140px;">SKU</th>
-                <th style="width:140px;">Giá</th>
-                <th style="width:100px;">Tồn kho</th>
-                <th style="width:130px;">Trạng thái</th>
+                <th>Danh mục</th>
+                <th>Thương hiệu</th>
+                <th>Giá bán</th>
+                <th>Tồn kho</th>
+                <th>Nổi bật</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
             </tr>
         </thead>
         <tbody>
-            <?php if (empty($products)): ?>
-                <tr><td colspan="6" class="text-center text-muted">Chưa có sản phẩm nào.</td></tr>
-            <?php else: ?>
-                <?php foreach ($products as $p): ?>
-                    <?php
-                        $id = (int)($p->id ?? 0);
-                        $name = (string)($p->name ?? "");
-                        $sku = (string)($p->sku ?? "");
-                        $price = (float)($p->price ?? 0);
-                        $stock = (int)($p->stock ?? $p->quantity ?? 0);
-                        $status = (int)($p->status ?? 1);
-                    ?>
-                    <tr>
-                        <td><?= $id ?></td>
-                        <td><?= htmlspecialchars($name) ?></td>
-                        <td><code><?= htmlspecialchars($sku) ?></code></td>
-                        <td><?= number_format($price, 0, ",", ".") ?> đ</td>
-                        <td><?= $stock ?></td>
-                        <td><?= $status === 1 ? '<span class="badge bg-success">Hoạt động</span>' : '<span class="badge bg-secondary">Ngừng</span>' ?></td>
-                    </tr>
-                <?php endforeach; ?>
-            <?php endif; ?>
+            <?php foreach ($products as $index => $product): ?>
+                <tr>
+                    <td><?= $index + 1 ?></td>
+                    <td><span class="text-muted">Chưa có</span></td>
+                    <td><?= htmlspecialchars($product->sku ?? "") ?></td>
+                    <td><?= htmlspecialchars($product->name) ?></td>
+                    <td><?= htmlspecialchars($product->categoryName ?? "") ?></td>
+                    <td><?= htmlspecialchars($product->brandName ?? "") ?></td>
+                    <td class="text-nowrap">
+                        <?php if ($product->salePrice !== null && $product->salePrice < $product->price): ?>
+                            <div class="text-muted text-decoration-line-through"><?= number_format($product->price, 0, ",", ".") ?> đ</div>
+                            <div class="text-danger fw-bold"><?= number_format($product->salePrice, 0, ",", ".") ?> đ</div>
+                        <?php else: ?>
+                            <?= number_format($product->price, 0, ",", ".") ?> đ
+                        <?php endif; ?>
+                    </td>
+                    <td><?= $product->quantity ?></td>
+                    <td>
+                        <?php if ($product->isFeatured === 1): ?>
+                            <span class="badge bg-warning text-dark">Nổi bật</span>
+                        <?php endif; ?>
+                    </td>
+                    <td>
+                        <?php if ($product->status === 1): ?>
+                            <span class="badge bg-success">Hoạt động</span>
+                        <?php else: ?>
+                            <span class="badge bg-secondary">Ngừng hoạt động</span>
+                        <?php endif; ?>
+                    </td>
+                    <td class="text-nowrap">
+                        <a href="index.php?page=product&action=edit&id=<?= $product->id ?>" class="btn btn-warning btn-sm">Sửa</a>
+                        <form method="POST" action="index.php?page=product&action=delete" class="d-inline"
+                              onsubmit="return confirm('Bạn có chắc muốn xóa sản phẩm này?');">
+                            <input type="hidden" name="id" value="<?= $product->id ?>">
+                            <button type="submit" class="btn btn-danger btn-sm">Xóa</button>
+                        </form>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
         </tbody>
     </table>
 </div>

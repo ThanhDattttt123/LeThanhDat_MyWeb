@@ -1,5 +1,8 @@
-﻿<?php
+<?php
 session_start();
+
+require_once __DIR__ . "/../config/config.php";
+require_once __DIR__ . "/../helpers/functions.php";
 
 require_once __DIR__ . "/../controllers/admin/DashboardController.php";
 require_once __DIR__ . "/../controllers/admin/CategoryController.php";
@@ -15,50 +18,64 @@ $notFound = static function (string $msg): void {
     echo htmlspecialchars($msg, ENT_QUOTES, "UTF-8");
 };
 
-switch ($page) {
-    case "dashboard":
-        (new DashboardController())->index();
-        break;
-    case "category":
-        $controller = new CategoryController();
-        match ($action) {
-            "index" => $controller->index(),
-            "create" => $controller->create(),
-            "store" => $controller->store(),
-            "edit" => $controller->edit(),
-            "update" => $controller->update(),
-            "delete" => $controller->delete(),
-            default => $notFound("Action không tồn tại."),
-        };
-        break;
-    case "brand":
-        $controller = new BrandController();
-        match ($action) {
-            "index" => $controller->index(),
-            "create" => $controller->create(),
-            "store" => $controller->store(),
-            "edit" => $controller->edit(),
-            "update" => $controller->update(),
-            "delete" => $controller->delete(),
-            default => $notFound("Action không tồn tại."),
-        };
-        break;
-    case "product":
-        (new ProductController())->index();
-        break;
-    case "user":
-        $controller = new UserController();
-        match ($action) {
-            "index" => $controller->index(),
-            "create" => $controller->create(),
-            "store" => $controller->store(),
-            "edit" => $controller->edit(),
-            "update" => $controller->update(),
-            "delete" => $controller->delete(),
-            default => $notFound("Action không tồn tại."),
-        };
-        break;
-    default:
-        $notFound("Trang không tồn tại.");
-        break;
+try {
+    switch ($page) {
+        case "dashboard":
+            (new DashboardController())->index();
+            break;
+        case "category":
+            $controller = new CategoryController();
+            match ($action) {
+                "index" => $controller->index(),
+                "create" => $controller->create(),
+                "store" => $controller->store(),
+                "edit" => $controller->edit(),
+                "update" => $controller->update(),
+                "delete" => $controller->delete(),
+                default => $notFound("Action không tồn tại."),
+            };
+            break;
+        case "brand":
+            $controller = new BrandController();
+            match ($action) {
+                "index" => $controller->index(),
+                "create" => $controller->create(),
+                "store" => $controller->store(),
+                "edit" => $controller->edit(),
+                "update" => $controller->update(),
+                "delete" => $controller->delete(),
+                default => $notFound("Action không tồn tại."),
+            };
+            break;
+        case "product":
+            $controller = new ProductController();
+            match ($action) {
+                "index" => $controller->index(),
+                "create" => $controller->create(),
+                "store" => $controller->store(),
+                "edit" => $controller->edit(),
+                "update" => $controller->update(),
+                "delete" => $controller->delete(),
+                default => $notFound("Action không tồn tại."),
+            };
+            break;
+        case "user":
+            $controller = new UserController();
+            match ($action) {
+                "index" => $controller->index(),
+                "create" => $controller->create(),
+                "store" => $controller->store(),
+                "edit" => $controller->edit(),
+                "update" => $controller->update(),
+                "delete" => $controller->delete(),
+                default => $notFound("Action không tồn tại."),
+            };
+            break;
+        default:
+            $notFound("Trang không tồn tại.");
+            break;
+    }
+} catch (PDOException $e) {
+    http_response_code(500);
+    echo "Không thể kết nối CSDL. Vui lòng kiểm tra MySQL và config/DatabasePDO.php.";
 }

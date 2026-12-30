@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class Brand
 {
     public ?int $id = null;

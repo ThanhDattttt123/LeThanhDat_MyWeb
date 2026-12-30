@@ -1,4 +1,4 @@
-﻿<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="mb-0">Quản lý người dùng</h2>
     <a href="index.php?page=user&action=create" class="btn btn-primary">+ Thêm người dùng</a>
 </div>

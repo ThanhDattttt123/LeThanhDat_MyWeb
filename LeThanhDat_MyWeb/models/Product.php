@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 class Product
 {
     public ?int $id = null;
@@ -16,6 +16,10 @@ class Product
     public int $status = 1;
     public ?string $createdAt = null;
     public ?string $updatedAt = null;
+
+    // Dữ liệu lấy từ bảng liên quan (JOIN)
+    public ?string $categoryName = null;
+    public ?string $brandName = null;
 
     public function __construct(string $name, int $categoryId = 0)
     {

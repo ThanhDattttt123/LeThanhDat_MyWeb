@@ -1,4 +1,4 @@
-﻿<h2 class="mb-3">Sửa thương hiệu #<?= (int)$brand->id ?></h2>
+<h2 class="mb-3">Sửa thương hiệu #<?= (int)$brand->id ?></h2>
 <?php if (!empty($error)): ?>
     <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
 <?php endif; ?>

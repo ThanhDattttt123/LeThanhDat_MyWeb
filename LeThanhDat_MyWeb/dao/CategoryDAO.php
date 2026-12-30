@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 require_once __DIR__ . "/../config/DatabasePDO.php";
 require_once __DIR__ . "/../models/Category.php";
 
